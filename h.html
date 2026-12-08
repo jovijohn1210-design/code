@@ -1,14 +1,929 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicFix - Smart Complaint Portal</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f6f8;
+    color: #253746;
+}
+
+header {
+    background: linear-gradient(120deg, #073b66, #078b87);
+    color: white;
+    padding: 28px 7%;
+}
+
+header h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+header p {
+    line-height: 1.5;
+}
+
+nav {
+    background: white;
+    padding: 16px 7%;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 8px #0001;
+}
+
+nav a {
+    color: #087f8c;
+    text-decoration: none;
+    font-weight: bold;
+    margin-left: 12px;
+}
+
+.container {
+    width: 90%;
+    max-width: 1250px;
+    margin: 28px auto;
+}
+
+.notice {
+    background: #fff4d5;
+    border-left: 5px solid #e5a52b;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 22px;
+    line-height: 1.5;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    box-shadow: 0 3px 10px #0001;
+}
+
+.stat h2 {
+    font-size: 29px;
+    color: #078b87;
+    margin-bottom: 8px;
+}
+
+.main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px #0001;
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    color: #075c72;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 14px 0 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd9df;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #b9e5e3;
+    border-color: #078b87;
+}
+
+button {
+    padding: 12px 17px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary {
+    background: #078b87;
+    color: white;
+    width: 100%;
+    margin-top: 18px;
+}
+
+.primary:hover {
+    background: #075c72;
+}
+
+.secondary {
+    background: #e1f2f3;
+    color: #075c72;
+    margin-top: 10px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.filters input {
+    flex: 1;
+}
+
+.complaint {
+    border: 1px solid #e0e8ed;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 14px;
+    overflow-wrap: anywhere;
+}
+
+.complaint h3 {
+    color: #075c72;
+    margin-bottom: 10px;
+}
+
+.complaint p {
+    font-size: 14px;
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.complaint img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #fff0c2;
+    color: #805600;
+    font-size: 12px;
+    margin: 7px 0;
+}
+
+.status.Assigned {
+    background: #e5e9ff;
+    color: #394b9b;
+}
+
+.status.In-Progress {
+    background: #e1efff;
+    color: #245b9b;
+}
+
+.status.Resolved {
+    background: #d9f7e8;
+    color: #087f5b;
+}
+
+.status.Rejected {
+    background: #ffe4e4;
+    color: #a32c2c;
+}
+
+.admin-box {
+    background: #f1f6f8;
+    padding: 13px;
+    border-radius: 8px;
+    margin-top: 12px;
+}
+
+.empty {
+    color: #777;
+    text-align: center;
+    padding: 25px;
+}
+
+.delete-btn {
+    background: #ffe5e5;
+    color: #a32c2c;
+    width: 100%;
+    margin-top: 10px;
+}
+
+footer {
+    background: #073b66;
+    color: white;
+    padding: 22px;
+    text-align: center;
+    margin-top: 30px;
+}
+
+@media(max-width: 850px) {
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 500px) {
+    .container {
+        width: 94%;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+}
+</style>
 </head>
+
 <body>
-    <h2>world</h2>
-    <h3>hj</h3>
-    <h6>hgkjgj</h6>
-    <h1>hello</h1>
+
+<header>
+    <h1>🏛️ CivicFix</h1>
+    <p>Smart Government Complaint & Action Portal</p>
+    <p>Report Problems • Get Action • Build Better Communities</p>
+</header>
+
+<nav>
+    <strong>Public Grievance Portal</strong>
+
+    <div>
+        <a href="#submit">Submit Complaint</a>
+        <a href="#reports">View Reports</a>
+        <a href="#admin">Officer Panel</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="notice">
+        <b>Important:</b> This is a college demonstration project.
+        It is not connected to an official government department.
+        Complaints are stored in this browser only.
+    </div>
+
+    <!-- DASHBOARD -->
+
+    <div class="stats">
+
+        <div class="stat">
+            <h2 id="total">0</h2>
+            <p>Total Complaints</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="pending">0</h2>
+            <p>Pending Complaints</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="progress">0</h2>
+            <p>In Progress</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="resolved">0</h2>
+            <p>Resolved Complaints</p>
+        </div>
+
+    </div>
+
+    <div class="main-grid">
+
+        <!-- CITIZEN COMPLAINT FORM -->
+
+        <section class="card" id="submit">
+
+            <h2>📝 Submit Your Complaint</h2>
+
+            <form id="complaintForm">
+
+                <label>Citizen Name</label>
+                <input type="text" id="citizen"
+                    placeholder="Enter your name" required>
+
+                <label>Contact Number</label>
+                <input type="tel" id="phone"
+                    placeholder="Enter mobile number"
+                    pattern="[6-9][0-9]{9}" required>
+
+                <label>Problem Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option>Road Damage</option>
+                    <option>Garbage Collection</option>
+                    <option>Water Leakage</option>
+                    <option>Streetlight</option>
+                    <option>Drainage</option>
+                    <option>Public Health</option>
+                    <option>Other</option>
+                </select>
+
+                <label>Problem Title</label>
+                <input type="text" id="title"
+                    placeholder="Enter problem title" required>
+
+                <label>Explain Your Problem Clearly</label>
+                <textarea id="details"
+                    placeholder="Describe the problem, how long it has existed and how it affects people..."
+                    required></textarea>
+
+                <label>Problem Location</label>
+                <input type="text" id="location"
+                    placeholder="Enter street, area and landmark"
+                    required>
+
+                <button type="button" class="secondary"
+                    id="locationBtn">
+                    📍 Get My Location
+                </button>
+
+                <label>Upload Problem Photo</label>
+                <input type="file" id="photo"
+                    accept="image/*">
+
+                <label>Complaint Priority</label>
+                <select id="priority" required>
+                    <option>Normal</option>
+                    <option>High</option>
+                    <option>Urgent</option>
+                </select>
+
+                <button type="submit" class="primary">
+                    Submit Complaint
+                </button>
+
+            </form>
+
+            <div id="successMessage"></div>
+
+        </section>
+
+        <!-- PUBLIC REPORTS -->
+
+        <section class="card" id="reports">
+
+            <h2>📋 Public Complaint Reports</h2>
+
+            <div class="filters">
+
+                <input type="text" id="search"
+                    placeholder="Search complaints...">
+
+                <select id="filter">
+                    <option>All</option>
+                    <option>Road Damage</option>
+                    <option>Garbage Collection</option>
+                    <option>Water Leakage</option>
+                    <option>Streetlight</option>
+                    <option>Drainage</option>
+                    <option>Public Health</option>
+                    <option>Other</option>
+                </select>
+
+            </div>
+
+            <div id="reportList"></div>
+
+        </section>
+
+    </div>
+
+    <!-- OFFICER PANEL -->
+
+    <section class="card" id="admin">
+
+        <h2>🛠️ Department / Officer Action Panel</h2>
+
+        <p style="line-height:1.6;color:#687782;">
+            Demo officer can review complaints, update action
+            status and add remarks.
+        </p>
+
+        <div id="adminList"></div>
+
+    </section>
+
+</div>
+
+<footer>
+    <p>© 2026 CivicFix | Smart Public Grievance Portal</p>
+</footer>
+
+<script>
+
+// LOAD SAVED COMPLAINTS
+
+let complaints = [];
+
+try {
+    complaints = JSON.parse(
+        localStorage.getItem("civicFixData")
+    ) || [];
+} catch(error) {
+    complaints = [];
+}
+
+let photoData = "";
+
+
+// SAVE DATA
+
+function saveData() {
+    localStorage.setItem(
+        "civicFixData",
+        JSON.stringify(complaints)
+    );
+}
+
+
+// SAFE TEXT
+
+function safeText(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+
+// AUTOMATIC DEPARTMENT SELECTION
+
+function getDepartment(category) {
+
+    const departments = {
+        "Road Damage": "Roads and Highways Department",
+        "Garbage Collection": "Sanitation Department",
+        "Water Leakage": "Water Supply Department",
+        "Streetlight": "Electricity Department",
+        "Drainage": "Drainage Department",
+        "Public Health": "Public Health Department",
+        "Other": "General Grievance Department"
+    };
+
+    return departments[category] ||
+        "General Grievance Department";
+}
+
+
+// PHOTO UPLOAD
+
+document.getElementById("photo")
+.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    photoData = "";
+
+    if(!file) return;
+
+    if(!file.type.startsWith("image/")) {
+        alert("Please select an image.");
+        this.value = "";
+        return;
+    }
+
+    if(file.size > 1024 * 1024) {
+        alert("Please select an image smaller than 1 MB.");
+        this.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        photoData = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+
+// SUBMIT COMPLAINT
+
+document.getElementById("complaintForm")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const category =
+        document.getElementById("category").value;
+
+    const complaint = {
+
+        id: Date.now(),
+
+        citizen: document.getElementById("citizen")
+            .value.trim(),
+
+        phone: document.getElementById("phone")
+            .value.trim(),
+
+        category: category,
+
+        title: document.getElementById("title")
+            .value.trim(),
+
+        details: document.getElementById("details")
+            .value.trim(),
+
+        location: document.getElementById("location")
+            .value.trim(),
+
+        priority: document.getElementById("priority")
+            .value,
+
+        department: getDepartment(category),
+
+        photo: photoData,
+
+        status: "Pending",
+
+        remarks: "Complaint received. Waiting for review.",
+
+        date: new Date().toLocaleString()
+
+    };
+
+    if(!complaint.title || !complaint.details ||
+       !complaint.location || !complaint.citizen) {
+        alert("Please fill all required fields.");
+        return;
+    }
+
+    complaints.unshift(complaint);
+
+    try {
+        saveData();
+    } catch(error) {
+        complaints.shift();
+        alert("Storage is full. Try a smaller photo.");
+        return;
+    }
+
+    this.reset();
+
+    photoData = "";
+
+    document.getElementById("successMessage").innerHTML =
+        '<div class="admin-box">Complaint submitted successfully! Thank you for reporting the problem.</div>';
+
+    displayAll();
+
+});
+
+
+// DISPLAY PUBLIC COMPLAINTS
+
+function displayReports() {
+
+    const list = document.getElementById("reportList");
+
+    const search = document.getElementById("search")
+        .value.toLowerCase();
+
+    const category = document.getElementById("filter")
+        .value;
+
+    const filtered = complaints.filter(function(item) {
+
+        const matchesSearch =
+            item.title.toLowerCase().includes(search) ||
+            item.location.toLowerCase().includes(search) ||
+            item.category.toLowerCase().includes(search);
+
+        const matchesCategory =
+            category === "All" ||
+            item.category === category;
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+    if(filtered.length === 0) {
+        list.innerHTML =
+            '<div class="empty">No complaints found.</div>';
+        return;
+    }
+
+    list.innerHTML = filtered.map(function(item) {
+
+        const image = item.photo
+            ? '<img src="' + safeText(item.photo) +
+              '" alt="Complaint photo">'
+            : "";
+
+        return `
+            <div class="complaint">
+
+                <h3>${safeText(item.title)}</h3>
+
+                <p><b>Category:</b>
+                ${safeText(item.category)}</p>
+
+                <p><b>Location:</b>
+                ${safeText(item.location)}</p>
+
+                <p><b>Department:</b>
+                ${safeText(item.department)}</p>
+
+                <p><b>Description:</b>
+                ${safeText(item.details)}</p>
+
+                <span class="status ${item.status.replace(" ", "-")}">
+                    ${safeText(item.status)}
+                </span>
+
+                ${image}
+
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+
+// OFFICER ACTION UPDATE
+
+function updateComplaint(id) {
+
+    const item = complaints.find(function(report) {
+        return report.id === id;
+    });
+
+    if(!item) return;
+
+    const newStatus =
+        document.getElementById("status-" + id).value;
+
+    const newRemarks =
+        document.getElementById("remarks-" + id)
+        .value.trim();
+
+    if(!newRemarks) {
+        alert("Please enter officer action remarks.");
+        return;
+    }
+
+    item.status = newStatus;
+    item.remarks = newRemarks;
+
+    try {
+        saveData();
+    } catch(error) {
+        alert("Unable to save the update.");
+        return;
+    }
+
+    displayAll();
+
+    alert("Complaint status updated!");
+
+}
+
+
+// ADMIN PANEL
+
+function displayAdmin() {
+
+    const panel = document.getElementById("adminList");
+
+    if(complaints.length === 0) {
+        panel.innerHTML =
+            '<div class="empty">No complaints available.</div>';
+        return;
+    }
+
+    panel.innerHTML = complaints.map(function(item) {
+
+        return `
+            <div class="complaint">
+
+                <h3>${safeText(item.title)}</h3>
+
+                <p><b>Citizen:</b>
+                ${safeText(item.citizen)}</p>
+
+                <p><b>Contact:</b>
+                ${safeText(item.phone)}</p>
+
+                <p><b>Department:</b>
+                ${safeText(item.department)}</p>
+
+                <p><b>Priority:</b>
+                ${safeText(item.priority)}</p>
+
+                <p><b>Current Status:</b>
+                ${safeText(item.status)}</p>
+
+                <p><b>Previous Remarks:</b>
+                ${safeText(item.remarks)}</p>
+
+                <div class="admin-box">
+
+                    <label>Update Complaint Status</label>
+
+                    <select id="status-${item.id}">
+
+                        <option value="Pending"
+                        ${item.status === "Pending" ? "selected" : ""}>
+                        Pending
+                        </option>
+
+                        <option value="Assigned"
+                        ${item.status === "Assigned" ? "selected" : ""}>
+                        Assigned
+                        </option>
+
+                        <option value="In Progress"
+                        ${item.status === "In Progress" ? "selected" : ""}>
+                        In Progress
+                        </option>
+
+                        <option value="Resolved"
+                        ${item.status === "Resolved" ? "selected" : ""}>
+                        Resolved
+                        </option>
+
+                        <option value="Rejected"
+                        ${item.status === "Rejected" ? "selected" : ""}>
+                        Rejected
+                        </option>
+
+                    </select>
+
+                    <label>Officer Action Remarks</label>
+
+                    <textarea id="remarks-${item.id}"
+                    placeholder="Enter action taken...">${safeText(item.remarks)}</textarea>
+
+                    <button class="primary"
+                    onclick="updateComplaint(${item.id})">
+                        Update Action
+                    </button>
+
+                </div>
+
+                <button class="delete-btn"
+                onclick="deleteComplaint(${item.id})">
+                    Delete Demo Complaint
+                </button>
+
+            </div>
+        `;
+
+    }).join("");
+
+}
+
+
+// DELETE DEMO COMPLAINT
+
+function deleteComplaint(id) {
+
+    if(!confirm("Delete this demo complaint?")) return;
+
+    complaints = complaints.filter(function(item) {
+        return item.id !== id;
+    });
+
+    saveData();
+
+    displayAll();
+
+}
+
+
+// DASHBOARD COUNTS
+
+function updateDashboard() {
+
+    document.getElementById("total").textContent =
+        complaints.length;
+
+    document.getElementById("pending").textContent =
+        complaints.filter(function(item) {
+            return item.status === "Pending";
+        }).length;
+
+    document.getElementById("progress").textContent =
+        complaints.filter(function(item) {
+            return item.status === "In Progress" ||
+                   item.status === "Assigned";
+        }).length;
+
+    document.getElementById("resolved").textContent =
+        complaints.filter(function(item) {
+            return item.status === "Resolved";
+        }).length;
+
+}
+
+
+// GET LOCATION
+
+document.getElementById("locationBtn")
+.addEventListener("click", function() {
+
+    if(!navigator.geolocation) {
+        alert("Location is not supported.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position) {
+
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            document.getElementById("location").value =
+                lat.toFixed(5) + ", " + lon.toFixed(5);
+
+            alert("Location added successfully.");
+
+        },
+
+        function() {
+            alert("Location permission denied or unavailable.");
+        }
+
+    );
+
+});
+
+
+// SEARCH AND FILTER
+
+document.getElementById("search")
+.addEventListener("input", displayReports);
+
+document.getElementById("filter")
+.addEventListener("change", displayReports);
+
+
+// REFRESH ALL
+
+function displayAll() {
+    displayReports();
+    displayAdmin();
+    updateDashboard();
+}
+
+
+// INITIAL LOAD
+
+displayAll();
+
+</script>
+
 </body>
 </html>
